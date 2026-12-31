@@ -1,25 +1,23 @@
-name: CI Pipeline
-
-on:
-  push:
-    branches:
-      - main
-
-jobs:
-  test:
+  deploy:
+    needs: test
     runs-on: ubuntu-latest
+
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
 
     steps:
       - name: Get source code
         uses: actions/checkout@v4
 
-      - name: Setup Node.js
-        uses: actions/setup-node@v4
+      - name: Setup GitHub Pages
+        uses: actions/configure-pages@v5
+
+      - name: Upload website files
+        uses: actions/upload-pages-artifact@v3
         with:
-          node-version: 22
+          path: .
 
-      - name: Install dependencies
-        run: npm install
-
-      - name: Run automated tests
-        run: npm test
+      - name: Deploy to GitHub Pages
+        uses: actions/deploy-pages@v4
