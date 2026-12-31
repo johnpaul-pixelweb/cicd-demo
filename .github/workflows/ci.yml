@@ -21,8 +21,17 @@ jobs:
       - name: Install dependencies
         run: npm install
 
+      - name: Build
+        run: npm run build
+
       - name: Run automated tests
         run: npm test
+
+      - name: Upload build output
+        uses: actions/upload-artifact@v4
+        with:
+          name: build-files
+          path: ./dist
 
   deploy:
     needs: test
@@ -34,16 +43,20 @@ jobs:
       id-token: write
 
     steps:
-      - name: Get source code
-        uses: actions/checkout@v4
-
       - name: Setup GitHub Pages
         uses: actions/configure-pages@v5
+
+      - name: Download build output
+        uses: actions/download-artifact@v4
+        with:
+          name: build-files
+          path: ./dist
 
       - name: Upload website files
         uses: actions/upload-pages-artifact@v3
         with:
-          path: .
+          path: ./dist
 
       - name: Deploy to GitHub Pages
+        id: deployment
         uses: actions/deploy-pages@v4
